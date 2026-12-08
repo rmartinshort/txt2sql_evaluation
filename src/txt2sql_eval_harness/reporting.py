@@ -561,8 +561,8 @@ def _plot_f2(
         bottoms = [0.0] * len(methods)
         tiers = [
             ("Deterministic Rules ($0)", "deterministic", "#1f77b4"),
-            ("Jev Model", "jev", "#17becf"),
-            ("Gemini Escalation", "escalation", "#9467bd"),
+            ("Decision Model", "jev", "#17becf"),
+            ("Escalation", "escalation", "#9467bd"),
             ("Baseline Model/Heuristic", "baseline", "#ff7f0e"),
             ("Abstain", "abstain", "#7f7f7f"),
         ]
@@ -597,7 +597,7 @@ def _plot_f2(
         ax_right.set_xticklabels(methods, rotation=20 if len(methods) > 4 else 0)
         ax_right.set_ylim(0.0, 108.0)
         ax_right.set_ylabel("% of Evaluated Items")
-        ax_right.set_title("F2(b): Where Verdicts Are Decided\n(Cost savings come from $0 Rules + Jev)", fontsize=11, fontweight="bold")
+        ax_right.set_title("F2(b): Where Verdicts Are Decided\n(Cost savings come from $0 Rules + Decision Model)", fontsize=11, fontweight="bold")
         ax_right.grid(axis="y", linestyle="--", alpha=0.35)
         ax_right.set_axisbelow(True)
         ax_right.spines["top"].set_visible(False)
@@ -805,7 +805,7 @@ def _plot_f6(
     *,
     fitted_thresholds: dict[str, Any] | None = None,
 ) -> None:
-    """Render F6: Jev p(true) probability distribution with decision/escalation thresholds."""
+    """Render F6: Decision model p(true) probability distribution with decision/escalation thresholds."""
     fig, ax = plt.subplots(figsize=(8.5, 4.5))
     target_method = next(
         (m for m in ("H+E", "H", "B6+E", "B6") if m in verdicts_by_method and verdicts_by_method[m]),
@@ -835,8 +835,8 @@ def _plot_f6(
     if not (probs_correct or probs_incorrect or probs_unlabelled):
         _render_empty_panel(
             ax,
-            "F6: Jev Probability Distribution",
-            "No Jev model calls recorded in this run\n(e.g. deterministic-only baselines or --local-only).",
+            "F6: Decision Model Probability Distribution",
+            "No decision model calls recorded in this run\n(e.g. deterministic-only baselines or --local-only).",
         )
     else:
         tau_lo = 0.15
@@ -846,7 +846,7 @@ def _plot_f6(
             tau_hi = float(fitted_thresholds["H+E:sql_only"].get("tau_hi", tau_hi))
 
         ax.axvspan(0.0, tau_lo, color="#d62728", alpha=0.07, label=f"Direct Reject (<= {tau_lo:.2f})")
-        ax.axvspan(tau_lo, tau_hi, color="#ffbf00", alpha=0.10, label="Escalate to Gemini")
+        ax.axvspan(tau_lo, tau_hi, color="#ffbf00", alpha=0.10, label="Escalate")
         ax.axvspan(tau_hi, 1.0, color="#2ca02c", alpha=0.07, label=f"Direct Pass (>= {tau_hi:.2f})")
         ax.axvline(tau_lo, color="#d62728", linestyle="--", linewidth=1.2)
         ax.axvline(tau_hi, color="#2ca02c", linestyle="--", linewidth=1.2)
@@ -860,10 +860,10 @@ def _plot_f6(
             ax.hist(probs_unlabelled, bins=bins, alpha=0.65, color="#1f77b4", label=f"Unlabelled (n={len(probs_unlabelled)})")
 
         ax.set_xlim(0.0, 1.0)
-        ax.set_xlabel("Jev Score p(true) across Q1, Q3, Q4, Q6")
+        ax.set_xlabel("Decision Model Score p(true) across Q1, Q3, Q4, Q6")
         ax.set_ylabel("Question Score Count")
         ax.set_title(
-            f"F6: Jev Confidence Score Distribution ({target_method})\n(Shaded bands show Direct Reject / Escalate / Direct Pass zones)",
+            f"F6: Decision Model Confidence Score Distribution ({target_method})\n(Shaded bands show Direct Reject / Escalate / Direct Pass zones)",
             fontsize=11,
             fontweight="bold",
         )
@@ -1021,7 +1021,7 @@ def _write_summary_markdown(path: Path, report: dict[str, Any]) -> None:
                 "",
                 "## 5. Funnel Stage & Cost/Latency Summary",
                 "",
-                "| Method | Local Rules ($0) | Jev | Gemini Escalation | Total Billed | Mean Cost / Item | Latency p50 | Latency p95 |",
+                "| Method | Local Rules ($0) | Decision Model | Escalation | Total Billed | Mean Cost / Item | Latency p50 | Latency p95 |",
                 "|---|---:|---:|---:|---:|---:|---:|---:|",
             ]
         )
@@ -1043,11 +1043,11 @@ def _write_summary_markdown(path: Path, report: dict[str, Any]) -> None:
             "",
             "## 6. Chart Guide",
             "- **`F1_judge_overview.png`**: Left panel shows the Judge Assessment (% `CORRECT`, `AMBIGUOUS`, `INCORRECT`, `ABSTAIN`). Right panel shows Judge Accuracy & Error Rates (when labelled) or Agent Pass Rate by Database (when unlabelled).",
-            "- **`F2_cost_tradeoff.png`**: Left panel plots Accuracy (or % `CORRECT`) against Mean Billed Cost per item. Right panel shows what fraction of items resolved at `$0` Deterministic Rules, Jev, or Gemini Escalation.",
+            "- **`F2_cost_tradeoff.png`**: Left panel plots Accuracy (or % `CORRECT`) against Mean Billed Cost per item. Right panel shows what fraction of items resolved at `$0` Deterministic Rules, Decision Model, or Escalation.",
             "- **`F3_coincident.png`**: Compares Strict Accuracy and False-Pass Rate across benchmark sets (`S1`–`S4`) and runtime `coincident_result` items.",
             "- **`F4_large_tables.png`**: Accuracy, Correct-Pass, False-Pass, and False-Fail rates on `large_result` (>1,000 rows) and `mid_table_diff` items.",
             "- **`F5_final_answers.png`**: Accuracy, Correct-Pass, False-Pass, and False-Fail rates on `full_trace` prose final answers (`S3`, `S3m`, `S5`).",
-            "- **`F6_jev_probabilities.png`**: Distribution of Jev `p(true)` confidence scores split by ground-truth label, showing the Reject / Escalate / Pass threshold zones.",
+            "- **`F6_jev_probabilities.png`**: Distribution of Decision Model `p(true)` confidence scores split by ground-truth label, showing the Reject / Escalate / Pass threshold zones.",
             "",
         ]
     )

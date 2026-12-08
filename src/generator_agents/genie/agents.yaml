@@ -3,7 +3,7 @@
 # using these IDs so the Gemini Decision Model (`gemini-decision-1`) knows what
 # each agent can answer. Comment out or remove any ID to exclude it from routing.
 
-databricks_host: https://dbc-89003fab-33b9.cloud.databricks.com
+databricks_host: https://yourhost.cloud.databricks.com
 databricks_profile: DEFAULT
 router_model: gemini-decision-1
 execution_mode: STANDARD
