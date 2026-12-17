@@ -31,6 +31,7 @@ class _FakeToolCallingChatModel(BaseChatModel):
 
     sql_to_run: str
     answer_text: str
+    recorded_messages: list[str] = []
 
     @property
     def _llm_type(self) -> str:
@@ -46,6 +47,8 @@ class _FakeToolCallingChatModel(BaseChatModel):
         run_manager: CallbackManagerForLLMRun | None = None,
         **kwargs: Any,
     ) -> ChatResult:
+        for m in messages:
+            self.recorded_messages.append(str(m.content))
         has_tool_result = any(isinstance(m, ToolMessage) for m in messages)
         if not has_tool_result:
             msg = AIMessage(
@@ -198,3 +201,27 @@ def test_generate_langchain_items_and_judge_and_cli(tmp_path: Path, monkeypatch:
     assert len(lines) == 1 and lines[0].set == "S5"
     manifest = load_manifest(manifest_path)
     assert len(manifest["entries"]) == 1
+
+
+def test_langchain_agent_does_not_send_hint_to_llm(tmp_path: Path) -> None:
+    db_dir = tmp_path / "dbs"
+    db_path = _make_test_db(db_dir)
+    llm = _FakeToolCallingChatModel(
+        sql_to_run="SELECT SUM(amount) AS total FROM orders WHERE region = 'West'",
+        answer_text="The total West amount is 30.",
+    )
+    trace, info = run_langchain_sql_agent(
+        trace_id="t_no_hint",
+        group_id="g_no_hint",
+        question="What is the total amount for West?",
+        hint="DO_NOT_LEAK_HINT",
+        db_id="shop",
+        db_sha256="0" * 64,
+        db_path=db_path,
+        llm=llm,
+    )
+    assert info["status"] == "ok"
+    assert trace is not None
+    assert trace.hint == "DO_NOT_LEAK_HINT"
+    assert llm.recorded_messages
+    assert all("DO_NOT_LEAK_HINT" not in msg for msg in llm.recorded_messages)
