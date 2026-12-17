@@ -76,7 +76,6 @@ def run_reference_agent(
     initial_block = render_state(
         {
             "QUESTION": question,
-            "HINT": hint,
             "SCHEMA_DDL": schema_ddl,
         }
     )

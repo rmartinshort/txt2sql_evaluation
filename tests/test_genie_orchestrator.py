@@ -581,3 +581,59 @@ def test_full_trace_packet_compacts_extra_claim_bindings() -> None:
     assert "extra_claim_bindings" in pkt.truncated
     assert pkt.required_met is True
     assert pkt.n_tokens <= cfg.escalation_max_tokens
+
+
+def test_genie_orchestrator_and_router_do_not_leak_hints() -> None:
+    agents = [
+        GenieAgent(agent_id="a_bake", title="Bakehouse", description="Bakery sales"),
+        GenieAgent(agent_id="a_hero", title="Superhero", description="Superheroes"),
+    ]
+    fake_client = _FakeGenieClient(agents)
+    transport = _FakeDecisionTransport(
+        [
+            {"route": {"probabilities": {"a_bake": 0.96, "a_hero": 0.02, "none": 0.02}}},
+            {"route": {"probabilities": {"a_bake": 0.96, "a_hero": 0.02, "none": 0.02}}},
+            {"route": {"probabilities": {"a_bake": 0.96, "a_hero": 0.02, "none": 0.02}}},
+        ]
+    )
+    router = GeminiDecisionRouter(transport=transport)
+    decision_direct = router.route("Top products?", agents, hint="DO_NOT_LEAK_HINT")
+    assert decision_direct.agent_id == "a_bake"
+    assert "DO_NOT_LEAK_HINT" not in transport.calls[0]["state"]
+    assert "=== HINT ===" not in transport.calls[0]["state"]
+
+    orch = GenieOrchestrator(
+        config=OrchestratorConfig(),
+        client=fake_client,  # type: ignore[arg-type]
+        router=router,
+    )
+    _, resp = orch.ask("Top products?", hint="DO_NOT_LEAK_HINT", new_conversation=True)
+    assert resp is not None
+    assert "DO_NOT_LEAK_HINT" not in transport.calls[1]["state"]
+    assert fake_client.calls[0]["question"] == "Top products?"
+    assert "DO_NOT_LEAK_HINT" not in fake_client.calls[0]["question"]
+
+    base_item = LabelledItem(
+        item_id="hint_item",
+        group_id="g_hint",
+        split="test",
+        set="S1",
+        family="bird",
+        slices=[],
+        trace=Trace(
+            trace_id="hint_item",
+            group_id="g_hint",
+            question="Top products?",
+            hint="DO_NOT_LEAK_HINT",
+            db_id="bakehouse",
+            db_sha256="0" * 64,
+            steps=[Step(index=1, sql="SELECT 1")],
+            final_answer=None,
+        ),
+        gt=GroundTruth(item_ref="gt_hint", sql_chain=["SELECT 1"]),
+        label="unlabelled",
+        snapshot="snap",
+    )
+    items, _, stats = generate_genie_items([base_item], orch, limit=1)
+    assert stats["generated"] == 1
+    assert items[0].trace.hint == "DO_NOT_LEAK_HINT"

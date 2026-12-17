@@ -180,7 +180,7 @@ def run_langchain_sql_agent(
         agent_executor_kwargs={"return_intermediate_steps": True},
     )
 
-    prompt_input = question if not hint else f"{question}\n\nHint: {hint}"
+    prompt_input = question
     try:
         result = agent.invoke(
             {"input": prompt_input},

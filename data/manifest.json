@@ -144,6 +144,11 @@
       "resolved_path": "/Users/rmartinshort/orca/workspaces/txt2sql_eval_harness/anemone/data/genie_100.jsonl",
       "sha256": "c69d6159afba975f584f9f4934873a23399432401eb25162262bcbd05c451cb9"
     },
+    "data/genie_100_v2.jsonl": {
+      "kind": "harness_derivative",
+      "resolved_path": "/Users/rmartinshort/orca/workspaces/txt2sql_eval_harness/anemone/data/genie_100_v2.jsonl",
+      "sha256": "2944d6923e9ee3abcfa8a405bff46fe9ad655cf75a3f9e64a5111800b5770e52"
+    },
     "data/genie_test_5.jsonl": {
       "kind": "harness_derivative",
       "resolved_path": "/Users/rmartinshort/orca/workspaces/txt2sql_eval_harness/anemone/data/genie_test_5.jsonl",
@@ -184,6 +189,11 @@
       "resolved_path": "/Users/rmartinshort/orca/workspaces/txt2sql_eval_harness/anemone/data/lc_35_flash_i50.jsonl",
       "sha256": "b9486a9602bbab190d18e52430ac817fbba8d9a2d879a92ec74995a17b36d91b"
     },
+    "data/lc_35_flash_i50_nohint.jsonl": {
+      "kind": "harness_derivative",
+      "resolved_path": "/Users/rmartinshort/orca/workspaces/txt2sql_eval_harness/anemone/data/lc_35_flash_i50_nohint.jsonl",
+      "sha256": "09b6dbab1b91565840b0d2b316f15756489ff257dfe0b748b502c1c6514eb1fb"
+    },
     "data/lc_35_lite_i20.jsonl": {
       "kind": "harness_derivative",
       "resolved_path": "/Users/rmartinshort/orca/workspaces/txt2sql_eval_harness/anemone/data/lc_35_lite_i20.jsonl",
@@ -203,6 +213,16 @@
       "kind": "harness_derivative",
       "resolved_path": "/Users/rmartinshort/orca/workspaces/txt2sql_eval_harness/anemone/data/lc_4_argon_i50.jsonl",
       "sha256": "9458fed2a6dfe2766c1aa4f7508410859970ad1dece993cead9f5e8af615ef62"
+    },
+    "data/lc_4_hydrogen_i50.jsonl": {
+      "kind": "harness_derivative",
+      "resolved_path": "/Users/rmartinshort/orca/workspaces/txt2sql_eval_harness/anemone/data/lc_4_hydrogen_i50.jsonl",
+      "sha256": "98684f6b98937259566ef0332cb0f817e674c0580e31c32451c4c523505b332f"
+    },
+    "data/lc_4_hydrogen_i50_nohint.jsonl": {
+      "kind": "harness_derivative",
+      "resolved_path": "/Users/rmartinshort/orca/workspaces/txt2sql_eval_harness/anemone/data/lc_4_hydrogen_i50_nohint.jsonl",
+      "sha256": "de276acb1aecfb76db6d463133914b3370fce791a7fc60fe4a71c576e7932184"
     },
     "data/raw/experts_agreement_200.csv": {
       "kind": "pinned_download",

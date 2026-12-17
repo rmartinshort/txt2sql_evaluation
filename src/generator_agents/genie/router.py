@@ -59,8 +59,6 @@ def _render_routing_state(
         "=== USER QUESTION ===",
         question.strip(),
     ]
-    if hint and hint.strip():
-        lines.extend(["", "=== HINT ===", hint.strip()])
 
     if active_agent is not None:
         lines.extend(

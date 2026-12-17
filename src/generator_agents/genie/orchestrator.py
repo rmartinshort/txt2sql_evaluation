@@ -110,7 +110,7 @@ class GenieOrchestrator:
         return self.router.route(
             question,
             agents,
-            hint=hint,
+            hint=None,
             active_agent=active_agent,
             last_question=self._last_question if active_agent is not None else None,
             last_answer=self._last_answer if active_agent is not None else None,
@@ -149,7 +149,7 @@ class GenieOrchestrator:
         else:
             decision = self.route_question(
                 question,
-                hint=hint,
+                hint=None,
                 use_session_context=not new_conversation,
                 allow_none=allow_none,
             )
@@ -162,7 +162,7 @@ class GenieOrchestrator:
         if not decision.pinned and not decision.is_followup:
             conv_id = None
 
-        prompt_text = question if not hint else f"{question}\n\nHint: {hint}"
+        prompt_text = question
         resp = self.client.ask_agent(
             target_id,
             prompt_text,
